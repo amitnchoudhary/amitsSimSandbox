@@ -1,5 +1,6 @@
 package frc.robot.subsystems.elevator;
 
+import com.ctre.phoenix6.controls.DutyCycleOut;
 import com.ctre.phoenix6.controls.Follower;
 import com.ctre.phoenix6.controls.MotionMagicTorqueCurrentFOC;
 import com.ctre.phoenix6.controls.NeutralOut;
@@ -13,12 +14,15 @@ import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.util.sim.PhysicsSim;
 import frc.robot.util.sim.SimulatableMechanism;
 
+
 public class ElevatorSubsystem extends SubsystemBase implements SimulatableMechanism {
     private final TalonFX primaryElevatorMotor = new TalonFX(ElevatorConfig.primaryElevatorMotorID);
     private final TalonFX secondaryElevatorMotor = new TalonFX(ElevatorConfig.secondaryElevatorMotorID);
     private final DigitalInput magSwitch = new DigitalInput(ElevatorConfig.magSwitchID);
     private final NeutralOut neutralOut = new NeutralOut();
     private final MotionMagicTorqueCurrentFOC magicRequest = new MotionMagicTorqueCurrentFOC(0).withSlot(0);
+    public double nextElevatorPos;
+
 
     public ElevatorSubsystem() {
         primaryElevatorMotor.getConfigurator().apply(ElevatorConfig.primaryTalonFXConfigs);
@@ -52,4 +56,15 @@ public class ElevatorSubsystem extends SubsystemBase implements SimulatableMecha
     public boolean getMagSwitch() {
         return !magSwitch.get();
     }
+
+
+    public Command moveElevator() {
+        return runEnd(() -> primaryElevatorMotor.setControl(new MotionMagicTorqueCurrentFOC(nextElevatorPos)), primaryElevatorMotor::stopMotor);
+    }
+
+    public Command setNextEPos(double position){
+        return runOnce(() -> nextElevatorPos = position);
+    }
+
+
 }

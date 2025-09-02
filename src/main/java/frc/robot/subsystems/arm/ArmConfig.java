@@ -14,18 +14,19 @@ class ArmConfig {
 
     // Tune to find these!
     private static final Slot0Configs SLOT_0_CONFIGS = new Slot0Configs()
-            .withKP(0)
+            .withKP(10)
             .withKI(0)
-            .withKD(0)
+            .withKD(700)
             .withKG(0)
             .withKV(0)
-            .withKA(0)
+            .withKA(1)
+            .withKS(10)
             .withGravityType(GravityTypeValue.Arm_Cosine);
 
     // Tune to find these!
     static final MotionMagicConfigs motionMagicConfigs = new MotionMagicConfigs()
-            .withMotionMagicCruiseVelocity(0)
-            .withMotionMagicAcceleration(0)
+            .withMotionMagicCruiseVelocity(1)
+            .withMotionMagicAcceleration(2)
             .withMotionMagicJerk(0);
 
     static final TalonFXConfiguration talonFXConfiguration = new TalonFXConfiguration()

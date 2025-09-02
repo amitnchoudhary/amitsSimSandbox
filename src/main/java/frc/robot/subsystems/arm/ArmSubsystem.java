@@ -6,6 +6,7 @@ import com.ctre.phoenix6.hardware.CANcoder;
 import com.ctre.phoenix6.hardware.TalonFX;
 import edu.wpi.first.units.Units;
 import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.constants.Constants;
 import frc.robot.util.sim.PhysicsSim;
@@ -15,6 +16,7 @@ public class ArmSubsystem extends SubsystemBase implements SimulatableMechanism 
     private final TalonFX armKraken = new TalonFX(ArmConfig.ARM_KRAKEN_ID, Constants.RIO_BUS);
     private final NeutralOut neutralOut = new NeutralOut();
     private final MotionMagicTorqueCurrentFOC magicRequest = new MotionMagicTorqueCurrentFOC(0).withSlot(0);
+    public double nextArmPos;
 
     private CANcoder armEncoder;
 
@@ -36,4 +38,30 @@ public class ArmSubsystem extends SubsystemBase implements SimulatableMechanism 
     public Angle getTargetPosition() {
         return Units.Rotations.of(armKraken.getClosedLoopReference().getValue());
     }
+
+    // ArmSubsystem.java
+    public Command moveAndStop() {
+        return runEnd(() -> armKraken.setControl(new MotionMagicTorqueCurrentFOC(nextArmPos)), armKraken::stopMotor);
+    }
+
+    public Command moveArmForScoring() {
+        return runEnd(() -> armKraken.setControl(new MotionMagicTorqueCurrentFOC(nextArmPos)), armKraken::stopMotor).until(() -> armKraken.getPosition().getValueAsDouble() <= nextArmPos+0.02);
+    }
+
+    public Command setNextAPos(double position){
+        return runOnce(() -> nextArmPos = position);
+    }
+
+    public Command scoreCoralOnReef(){
+        return runOnce(() -> nextArmPos -= 0.05).andThen(moveArmForScoring());
+    }
+
+    public Command returnToOrigPos(){
+        return runOnce(() -> nextArmPos += 0.05).andThen(moveArmForScoring());
+    }
+
+    public Command testingCommand(){
+        return runOnce(() -> System.out.println("hi"));
+    }
+
 }

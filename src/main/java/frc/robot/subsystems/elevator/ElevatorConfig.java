@@ -13,13 +13,13 @@ class ElevatorConfig {
 
     // Tune to find these!
     private static final Slot0Configs SLOT_0_CONFIGS = new Slot0Configs()
-            .withKP(0)
-            .withKI(0)
-            .withKD(0)
+            .withKP(20)
+            .withKI(10)
+            .withKD(30)
             .withKG(0)
             .withKV(0)
-            .withKA(0)
-            .withKS(0)
+            .withKA(1)
+            .withKS(1)
             .withGravityType(GravityTypeValue.Elevator_Static);
 
     static final TalonFXConfiguration primaryTalonFXConfigs = new TalonFXConfiguration()
@@ -27,8 +27,8 @@ class ElevatorConfig {
             .withMotionMagic(
                     // Tune to find these!
                     new MotionMagicConfigs()
-                            .withMotionMagicCruiseVelocity(0)
-                            .withMotionMagicAcceleration(0)
+                            .withMotionMagicCruiseVelocity(5)
+                            .withMotionMagicAcceleration(2)
                             .withMotionMagicJerk(0))
             .withMotorOutput(new MotorOutputConfigs()
                     .withInverted(InvertedValue.CounterClockwise_Positive)

@@ -14,12 +14,12 @@ class WristConfig {
 
     // Tune to find these!
     static final Slot0Configs SLOT_0_CONFIGS = new Slot0Configs()
-            .withKP(0)
-            .withKI(0)
-            .withKD(0)
-            .withKS(0)
+            .withKP(55)
+            .withKI(10)
+            .withKD(1)
+            .withKS(1)
             .withKV(0)
-            .withKA(0)
+            .withKA(1)
             .withKG(0);
 
     static final FeedbackConfigs FEEDBACK_CONFIGS = new FeedbackConfigs()

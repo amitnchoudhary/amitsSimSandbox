@@ -8,9 +8,10 @@ package frc.robot;
 import com.ctre.phoenix6.swerve.SwerveModule;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 import edu.wpi.first.epilogue.Logged;
-import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.*;
 import edu.wpi.first.networktables.NetworkTableInstance;
 import edu.wpi.first.networktables.StructPublisher;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.button.CommandJoystick;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
@@ -28,8 +29,8 @@ import frc.robot.util.sim.Mechanisms;
 import frc.robot.util.sim.vision.AprilTagCamSim;
 import frc.robot.util.sim.vision.AprilTagCamSimBuilder;
 import frc.robot.util.sim.vision.AprilTagSimulator;
-
 import java.util.List;
+
 
 /**
  * This class is where the bulk of the robot should be declared. Since Command-based is a
@@ -41,6 +42,7 @@ public class RobotContainer {
 
     // Pick Your Controller and Comment Out the Ones You Don't Use
     private final CommandJoystick joystick;
+    private final CommandJoystick keyboard;
     private final Mechanisms mechanisms;
     private final ElevatorSubsystem elevator;
     private final ArmSubsystem arm;
@@ -53,6 +55,9 @@ public class RobotContainer {
 
     @Logged(name = "Vision/ScoreCam")
     public final PhotonAprilTagSystem scoreCam;
+
+    @Logged(name = "Vision/newCam")
+    public final PhotonAprilTagSystem newCam;
 
     AprilTagSimulator aprilTagCamSim = new AprilTagSimulator();
 
@@ -79,6 +84,23 @@ public class RobotContainer {
 
     public void updateVisionSim() {
         aprilTagCamSim.update(drivetrain.getState().Pose);
+        Pose3d radioCamPose = new Pose3d(
+                drivetrain.getState().Pose)
+                .transformBy(new Transform3d(Constants.camTrans1.getX(), Constants.camTrans1.getY(), Constants.camTrans1.getZ(), Constants.camTrans1.getRotation()));
+
+        Pose3d scoreCamPose = new Pose3d(
+                drivetrain.getState().Pose)
+                .transformBy(new Transform3d(Constants.camTrans2.getX(), Constants.camTrans2.getY(), Constants.camTrans2.getZ(), Constants.camTrans2.getRotation()));
+
+        Pose3d newCamPose = new Pose3d(
+                drivetrain.getState().Pose)
+                .transformBy(new Transform3d(Constants.camTrans3.getX(), Constants.camTrans3.getY(), Constants.camTrans3.getZ(), Constants.camTrans3.getRotation()));
+
+
+        Robot.logger.log("RadioCam Transform", radioCamPose, Pose3d.struct);
+        Robot.logger.log("ScoreCam Transform", scoreCamPose, Pose3d.struct);
+        Robot.logger.log("newCam Transform", newCamPose, Pose3d.struct);
+
     }
 
     private final SwerveRequest.FieldCentric drive = new SwerveRequest.FieldCentric()
@@ -88,6 +110,7 @@ public class RobotContainer {
 
     public RobotContainer() {
         joystick = new CommandJoystick(Constants.PRIMARY_JOYSTICK_PORT);
+        keyboard = new CommandJoystick(Constants.SECONDARY_XBOX_CONTROLLER_PORT);
         mechanisms = new Mechanisms();
         elevator = new ElevatorSubsystem();
         arm = new ArmSubsystem();
@@ -96,6 +119,9 @@ public class RobotContainer {
 
         radioCam = new PhotonAprilTagSystem("RadioCam", Constants.camTrans1, drivetrain);
         scoreCam = new PhotonAprilTagSystem("ScoreCam", Constants.camTrans2, drivetrain);
+        newCam = new PhotonAprilTagSystem("newCam", Constants.camTrans3, drivetrain);
+
+
 
         AprilTagCamSim simCam1 = AprilTagCamSimBuilder.newCamera()
                 .withCameraName("RadioCam")
@@ -111,7 +137,14 @@ public class RobotContainer {
         aprilTagCamSim.addCamera(simCam2);
         scoreCam.setCamera(simCam2.getCam());
 
-        aprilTagSubsystems = new AprilTagSubsystem[] {radioCam, scoreCam};
+        AprilTagCamSim simCam3 = AprilTagCamSimBuilder.newCamera()
+                .withCameraName("newCam")
+                .withTransform(Constants.camTrans3)
+                .build();
+        aprilTagCamSim.addCamera(simCam3);
+        scoreCam.setCamera(simCam3.getCam());
+
+        aprilTagSubsystems = new AprilTagSubsystem[] {radioCam, scoreCam, newCam};
 
         configureBindings();
     }
@@ -138,6 +171,37 @@ public class RobotContainer {
                 () -> drive.withVelocityX(-joystick.getY() * TunerConstants.kSpeedAt12Volts.magnitude())
                         .withVelocityY(-joystick.getX() * TunerConstants.kSpeedAt12Volts.magnitude())
                         .withRotationalRate(-joystick.getTwist() * TunerConstants.MaFxAngularRate)));
+
+
+        //Sets Position for Stow
+        keyboard.button(1).onTrue(elevator.setNextEPos(0.0).alongWith(arm.setNextAPos(0.25).alongWith(wrist.setNextWPos(0.25))));
+
+        //Set Position for L1 - L4
+        keyboard.button(2).onTrue(elevator.setNextEPos(0.5).alongWith(arm.setNextAPos(0.05).alongWith(wrist.setNextWPos(0.75))));
+        keyboard.button(3).onTrue(elevator.setNextEPos(0.8).alongWith(arm.setNextAPos(0.15).alongWith(wrist.setNextWPos(0.50))));
+        keyboard.button(4).onTrue(elevator.setNextEPos(1.8).alongWith(arm.setNextAPos(0.15).alongWith(wrist.setNextWPos(0.50))));
+        keyboard.button(5).onTrue(elevator.setNextEPos(4.0).alongWith(arm.setNextAPos(0.05).alongWith(wrist.setNextWPos(0.50))));
+
+        //Goes to Positions
+        joystick.button(5).onTrue(elevator.moveElevator().alongWith(arm.moveAndStop().alongWith(wrist.moveWrist())));
+
+        //HP Intake
+        joystick.button(2).onTrue(elevator.setNextEPos(0.4).alongWith(arm.setNextAPos(0.15).alongWith(wrist.setNextWPos(0.75))).andThen(elevator.moveElevator().alongWith(arm.moveAndStop().alongWith(wrist.moveWrist()))));
+
+        //Ground Intake
+        joystick.button(1).onTrue(elevator.setNextEPos(0.3).alongWith(arm.setNextAPos(-0.050).alongWith(wrist.setNextWPos(0.25))).andThen(elevator.moveElevator().alongWith(arm.moveAndStop().alongWith(wrist.moveWrist()))));
+
+        joystick.button(6).onTrue(arm.scoreCoralOnReef().andThen(arm.returnToOrigPos().andThen(arm.moveAndStop())));
+
+        /*
+
+        joystick.button(6).whileTrue(arm.moveAndStop(0.5));
+        joystick.button(7).whileTrue(arm.moveAndStop(-0.5));
+        joystick.button(8).whileTrue(wrist.moveWrist(0.05));
+        joystick.button(9).whileTrue(wrist.moveWrist(-0.05));\
+         */
+
+
     }
 
     /**

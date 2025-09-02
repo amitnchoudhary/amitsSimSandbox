@@ -25,11 +25,19 @@ public final class Constants {
     public static final String RIO_BUS = "rio";
     public static final int SECONDARY_XBOX_CONTROLLER_PORT = 1;
     public static final int GIGA_PORT = 3;
-    public static final Transform3d camTrans1 = new Transform3d(
-            new Translation3d(Units.inchesToMeters(-9.5), Units.inchesToMeters(-8), Units.inchesToMeters(11)),
-            new Rotation3d(0, Math.toRadians(-15), Math.toRadians(-90)));
 
+    //radio cam
+    public static final Transform3d camTrans1 = new Transform3d(
+            new Translation3d(Units.inchesToMeters(13), Units.inchesToMeters(0), Units.inchesToMeters(7)),
+            new Rotation3d(0, Math.toRadians(-15), Math.toRadians(0)));
+
+    //score cam
     public static final Transform3d camTrans2 = new Transform3d(
-            new Translation3d(Units.inchesToMeters(-9.5), Units.inchesToMeters(10), Units.inchesToMeters(11)),
-            new Rotation3d(0, Math.toRadians(-15), Math.toRadians(90)));
+            new Translation3d(Units.inchesToMeters(-3), Units.inchesToMeters(-12), Units.inchesToMeters(40)),
+            new Rotation3d(0, Math.toRadians(10), Math.toRadians(200)));
+
+    //new cam
+    public static final Transform3d camTrans3 = new Transform3d(
+            new Translation3d(Units.inchesToMeters(5), Units.inchesToMeters(17), Units.inchesToMeters(40)),
+            new Rotation3d(0, Math.toRadians(5), Math.toRadians(90)));
 }
